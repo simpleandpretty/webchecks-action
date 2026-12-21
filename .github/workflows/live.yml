@@ -1,0 +1,28 @@
+name: live
+# Runs this Action from its own code against the live Web checks API, so a release is tried for real first.
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - id: wc
+        uses: ./
+        with:
+          url: webchecks.app
+          checks: accessibility,security,ai-visibility
+          compare-to: simpleandpretty.co
+          fail-under: 1
+      - run: |
+          echo "score=${{ steps.wc.outputs.score }}"
+          echo "scores=${{ steps.wc.outputs.scores }}"
+          echo "report=${{ steps.wc.outputs.report-url }}"
+          echo "failed=${{ steps.wc.outputs.failed }}"
+          test -n "${{ steps.wc.outputs.score }}"

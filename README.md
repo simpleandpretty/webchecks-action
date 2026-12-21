@@ -66,6 +66,6 @@ one connection, and 10 a day of the same address. A check of the same address in
 straight away and doesn't count. Each fresh check saves a public report for 7 days.
 
 Guide: [webchecks.app/integrations/github-action](https://webchecks.app/integrations/github-action). Questions or
-problems: [webchecks.app/support](https://webchecks.app/support).
+problems: [webchecks.app/help](https://webchecks.app/help).
 
 Made by [Simple & Pretty](https://simpleandpretty.co). MIT licence.
