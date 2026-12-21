@@ -4,8 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       checks:
-        description: Checks to run (empty for all)
-        default: accessibility,security,ai-visibility
+        description: Checks to run, separated by commas (empty for all)
+        required: false
+        default: ""
   pull_request:
 
 permissions:
@@ -24,9 +25,18 @@ jobs:
           checks: ${{ github.event_name == 'workflow_dispatch' && inputs.checks || 'accessibility,security,ai-visibility' }}
           compare-to: simpleandpretty.co
           fail-under: 1
-      - run: |
-          echo "score=${{ steps.wc.outputs.score }}"
-          echo "scores=${{ steps.wc.outputs.scores }}"
-          echo "report=${{ steps.wc.outputs.report-url }}"
-          echo "failed=${{ steps.wc.outputs.failed }}"
-          test -n "${{ steps.wc.outputs.score }}"
+        if: github.event_name != 'workflow_dispatch' || inputs.checks != ''
+      - id: all
+        uses: ./
+        with:
+          url: webchecks.app
+          fail-under: 1
+        if: github.event_name == 'workflow_dispatch' && inputs.checks == ''
+      - env:
+          SCORE: ${{ steps.wc.outputs.score || steps.all.outputs.score }}
+          SCORES: ${{ steps.wc.outputs.scores || steps.all.outputs.scores }}
+          REPORT: ${{ steps.wc.outputs.report-url || steps.all.outputs.report-url }}
+          FAILED: ${{ steps.wc.outputs.failed || steps.all.outputs.failed }}
+        run: |
+          printf 'score=%s\nscores=%s\nreport=%s\nfailed=%s\n' "$SCORE" "$SCORES" "$REPORT" "$FAILED"
+          test -n "$SCORE"
