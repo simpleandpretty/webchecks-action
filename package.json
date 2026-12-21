@@ -1,0 +1,11 @@
+{
+  "name": "webchecks-action",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Web checks as a GitHub Action: free website checks on every pull request or deploy.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "license": "MIT"
+}

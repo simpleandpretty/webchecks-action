@@ -1,0 +1,61 @@
+name: Web checks
+description: Free website checks on every pull request or deploy. Fail the build or comment when a score drops.
+author: Simple & Pretty
+branding:
+  icon: check-square
+  color: blue
+
+inputs:
+  url:
+    description: The page to check, e.g. a preview deploy's address. Without https:// is fine.
+    required: true
+  checks:
+    description: >-
+      Checks to run, separated by commas: ai-visibility, security, accessibility, design, performance, sport-blocks.
+      All of them when left empty.
+    required: false
+    default: ''
+  fail-under:
+    description: Fail when any check scores under this number (0 to 100).
+    required: false
+    default: ''
+  fail-on:
+    description: Fail when any issue is needs-fixing, or worth-fixing (or worse).
+    required: false
+    default: ''
+  fail-on-drop:
+    description: >-
+      Fail when a check's score drops by more than this many points, compared with compare-to or, without it, with
+      the address's last check.
+    required: false
+    default: ''
+  compare-to:
+    description: Another address to compare with, e.g. your live site when url is a preview.
+    required: false
+    default: ''
+  comment:
+    description: On a pull request, post the results as one comment, updated on each run.
+    required: false
+    default: 'true'
+  lang:
+    description: 'Language of the results: en, es, fr, de, it or pt.'
+    required: false
+    default: en
+  github-token:
+    description: Token for the pull request comment. Needs pull-requests write.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  score:
+    description: The score across the checks that ran (Sport blocks left out, as on webchecks.app).
+  scores:
+    description: Each check's score as JSON, e.g. {"accessibility":96}.
+  report-url:
+    description: The report on webchecks.app.
+  failed:
+    description: true when a threshold failed.
+
+runs:
+  using: node24
+  main: index.mjs
