@@ -52,7 +52,7 @@ outputs:
   scores:
     description: Each check's score as JSON, e.g. {"accessibility":96}.
   report-url:
-    description: The report on webchecks.app.
+    description: The report on webchecks.app (all the checks', or the one check's; empty when a few checks ran).
   failed:
     description: true when a threshold failed.
 

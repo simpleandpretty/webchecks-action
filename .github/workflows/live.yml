@@ -2,6 +2,10 @@ name: live
 # Runs this Action from its own code against the live Web checks API, so a release is tried for real first.
 on:
   workflow_dispatch:
+    inputs:
+      checks:
+        description: Checks to run (empty for all)
+        default: accessibility,security,ai-visibility
   pull_request:
 
 permissions:
@@ -12,12 +16,12 @@ jobs:
   live:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: wc
         uses: ./
         with:
           url: webchecks.app
-          checks: accessibility,security,ai-visibility
+          checks: ${{ github.event_name == 'workflow_dispatch' && inputs.checks || 'accessibility,security,ai-visibility' }}
           compare-to: simpleandpretty.co
           fail-under: 1
       - run: |
