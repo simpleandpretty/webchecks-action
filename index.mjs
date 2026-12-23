@@ -2,7 +2,7 @@
 // job summary, comments on the pull request (one comment, updated on each run) and fails on the thresholds given.
 // No dependencies: Node's own fetch and the files GitHub hands every step.
 import { appendFileSync, readFileSync } from 'node:fs';
-import { DEFAULT_API, VERSION, collect, requestsFor, sanitize } from './lib.mjs';
+import { DEFAULT_API, VERSION, authFor, collect, requestsFor, sanitize } from './lib.mjs';
 import { EXIT, UsageError, changesOf, input, markdown, marker, optionsFrom, overallScore, pullNumber, verdict } from './action-lib.mjs';
 
 const env = process.env;
@@ -11,11 +11,12 @@ const log = (s) => process.stdout.write(`${s}\n`);
 const command = (name, msg, title = 'Web checks') =>
   log(`::${name} title=${title}::${String(msg).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
 
-const ACTION_VERSION = '1.0.0';
+const ACTION_VERSION = '1.1.0';
 
-async function get(api, path) {
+async function get(api, path, auth) {
   const res = await fetch(`${api}${path}`, {
     headers: {
+      ...auth,
       accept: 'application/json',
       'user-agent': `webchecks-action/${ACTION_VERSION} (cli ${VERSION}; node ${process.versions.node})`,
     },
@@ -31,10 +32,10 @@ async function get(api, path) {
 }
 
 /** Runs the checks the options ask for on one address; the CLI's collected shape. */
-async function check(api, o, url) {
+async function check(api, auth, o, url) {
   const req = requestsFor({ ...o, positional: [url] });
   const answers = await Promise.all(
-    req.paths.map(async (path, i) => ({ ...(await get(api, path)), check: req.kind === 'some' ? o.checks[i] : undefined })),
+    req.paths.map(async (path, i) => ({ ...(await get(api, path, auth)), check: req.kind === 'some' ? o.checks[i] : undefined })),
   );
   return sanitize(collect(req.kind, answers));
 }
@@ -106,9 +107,23 @@ async function main() {
     throw e;
   }
   const api = (env.WEBCHECKS_API || DEFAULT_API).replace(/\/+$/, '');
+  // An optional free key (the api-key input, from a secret): GitHub's runners share their addresses, so without one
+  // a workflow shares the 10 fresh checks a day with whoever else ran from the same address.
+  const key = input(env, 'api-key');
+  if (key) log(`::add-mask::${key}`);
+  let auth;
+  try {
+    auth = authFor(api, key);
+  } catch (e) {
+    if (e instanceof UsageError) {
+      command('error', "The api-key input isn't a Web checks key: they start with wc_ and have 27 characters.");
+      return EXIT.usage;
+    }
+    throw e;
+  }
   const url = o.positional[0];
   log(`Checking ${url}${o.compareTo ? ` and ${o.compareTo}` : ''}… a fresh check can take up to a minute.`);
-  const [here, base] = await Promise.all([check(api, o, url), o.compareTo ? check(api, o, o.compareTo) : null]);
+  const [here, base] = await Promise.all([check(api, auth, o, url), o.compareTo ? check(api, auth, o, o.compareTo) : null]);
   const rows = changesOf(here.items, base?.items ?? null);
   const v = verdict(o, rows);
   const score = overallScore(here.overall, rows);
