@@ -41,6 +41,12 @@ inputs:
     description: 'Language of the results: en, es, fr, de, it or pt.'
     required: false
     default: en
+  api-key:
+    description: >-
+      A free Web checks API key, from a secret. Without one the checks still run, but GitHub's runners share their
+      addresses, so the 10 fresh checks a day per check are shared too. Get one at webchecks.app/integrations/api#key
+    required: false
+    default: ''
   github-token:
     description: Token for the pull request comment. Needs pull-requests write.
     required: false

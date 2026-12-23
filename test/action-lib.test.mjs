@@ -65,3 +65,12 @@ test('one comment per address, and only on pull requests', () => {
   assert.equal(pullNumber('pull_request_target', { number: 5 }), 5);
   assert.equal(pullNumber('push', { pull_request: { number: 4 } }), null);
 });
+
+test('the CLI library here is the one with keys (0.2.0 or later): a key is only ever sent as a Bearer header over https', async () => {
+  const { authFor, VERSION } = await import('../lib.mjs');
+  assert.ok(Number(VERSION.split('.')[1]) >= 2 || Number(VERSION.split('.')[0]) >= 1);
+  assert.deepEqual(authFor('https://webchecks.app/api/v1', ''), {});
+  assert.deepEqual(authFor('https://webchecks.app/api/v1', 'wc_' + 'a'.repeat(24)), { authorization: `Bearer wc_${'a'.repeat(24)}` });
+  assert.throws(() => authFor('http://example.com/api/v1', 'wc_' + 'a'.repeat(24)), UsageError);
+  assert.throws(() => authFor('https://webchecks.app/api/v1', 'not-a-key'), UsageError);
+});

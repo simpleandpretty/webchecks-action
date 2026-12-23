@@ -1,7 +1,7 @@
 // The Web checks CLI's parts that don't touch the network or the terminal: arguments, the API request, the readable
 // output and the exit code. bin/webchecks.mjs wires them up. No dependencies: Node 18+'s own fetch.
 
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 export const DEFAULT_API = 'https://webchecks.app/api/v1';
 
 /** The checks by their names in the API's paths. */
@@ -45,9 +45,33 @@ Examples
 
 Exit codes: 0 fine, 1 a threshold failed, 2 usage mistake, 3 nothing could be checked.
 Limits are the website's: a few checks a minute and 10 a day per check. A check of the same
-address from the last 10 minutes is reused and doesn't count.`;
+address from the last 10 minutes is reused and doesn't count.
+
+A free API key gives you your own 10 a day, for servers and CI that share a connection. Put it in
+WEBCHECKS_API_KEY. Get one at https://webchecks.app/integrations/api#key`;
 
 export class UsageError extends Error {}
+
+/**
+ * The Authorization header for WEBCHECKS_API_KEY, or none without one. Only from the environment: an option would leave
+ * the key in the shell's history and CI logs. Its shape is checked here, as fetch's own error would print the key, and
+ * no message repeats it. Never sent unencrypted, except to this machine.
+ */
+export function authFor(api, value) {
+  const key = (value ?? '').trim();
+  if (!key) return {};
+  if (!/^wc_[A-Za-z0-9]{24}$/.test(key))
+    throw new UsageError("WEBCHECKS_API_KEY isn't a Web checks key: they start with wc_ and have 27 characters.");
+  let url;
+  try {
+    url = new URL(api);
+  } catch {
+    throw new UsageError('--api needs a full address, e.g. https://webchecks.app/api/v1.');
+  }
+  if (url.protocol !== 'https:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))
+    throw new UsageError('A key is only sent over https.');
+  return { authorization: `Bearer ${key}` };
+}
 
 /** Parses the command line (without node and the script). */
 export function parseArgs(argv) {
