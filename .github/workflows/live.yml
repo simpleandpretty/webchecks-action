@@ -22,7 +22,7 @@ jobs:
         uses: ./
         with:
           url: webchecks.app
-          checks: ${{ github.event_name == 'workflow_dispatch' && inputs.checks || 'accessibility,security,ai-visibility' }}
+          checks: ${{ github.event_name == 'workflow_dispatch' && inputs.checks || 'accessibility,security,ai-visibility,seo' }}
           compare-to: simpleandpretty.co
           fail-under: 1
         if: github.event_name != 'workflow_dispatch' || inputs.checks != ''
