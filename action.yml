@@ -11,7 +11,7 @@ inputs:
     required: true
   checks:
     description: >-
-      Checks to run, separated by commas: ai-visibility, security, accessibility, design, performance, sport-blocks.
+      Checks to run, separated by commas: ai-visibility, security, accessibility, design, performance, sport-blocks, seo.
       All of them when left empty.
     required: false
     default: ''
