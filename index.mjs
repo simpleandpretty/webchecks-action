@@ -11,7 +11,7 @@ const log = (s) => process.stdout.write(`${s}\n`);
 const command = (name, msg, title = 'Web checks') =>
   log(`::${name} title=${title}::${String(msg).replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A')}`);
 
-const ACTION_VERSION = '1.2.0';
+const ACTION_VERSION = '1.3.0';
 
 async function get(api, path, auth) {
   const res = await fetch(`${api}${path}`, {

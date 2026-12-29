@@ -5,7 +5,7 @@ export const VERSION = '0.2.0';
 export const DEFAULT_API = 'https://webchecks.app/api/v1';
 
 /** The checks by their names in the API's paths. */
-export const CHECKS = ['ai-visibility', 'security', 'accessibility', 'design', 'performance', 'sport-blocks', 'seo'];
+export const CHECKS = ['ai-visibility', 'security', 'accessibility', 'design', 'performance', 'sport-blocks', 'seo', 'broken-links'];
 const ALIASES = {
   ai: 'ai-visibility',
   email: 'security',
@@ -13,6 +13,7 @@ const ALIASES = {
   a11y: 'accessibility',
   speed: 'performance',
   blocks: 'sport-blocks',
+  links: 'broken-links',
 };
 export const LANGS = ['en', 'es', 'fr', 'de', 'it', 'pt'];
 
@@ -216,6 +217,7 @@ const NAMES = {
   performance: 'Performance check',
   'sport-blocks': 'Sport blocks check',
   seo: 'SEO check',
+  'broken-links': 'Broken links check',
 };
 const nameOf = (t) => NAMES[t] ?? t;
 
